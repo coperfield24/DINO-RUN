@@ -6,6 +6,7 @@ const DINO_SCALE = 0.5
 const GROUND = canvas.height
 const GRAVITY = 1
 const JUMP_FORCE = 20
+let gameSpeed = 3
 
 const dino = {
     image: new Image(),
@@ -23,6 +24,21 @@ dino.image.src = "assets/images/dino.png"
 dino.groundY = GROUND - dino.size
 dino.drawY = dino.groundY 
 
+const obstacle = {
+    x: canvas.width,
+    y: 0,
+    width: 30,
+    height: 50,
+    color: "red"
+}
+
+obstacle.y = GROUND - obstacle.height
+
+function drawObstacle(){
+    context.fillStyle = obstacle.color
+    context.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height)
+}
+
 function drawDino(){
     const spriteX = dino.frameColumn * SPRITE_FRAME_SIZE
     const spriteY = dino.frameRow * SPRITE_FRAME_SIZE
@@ -39,7 +55,14 @@ function gameLoop(){
         dino.velocityY = 0
         dino.isOnGround = true
     }
-    drawDino()
+
+    if(obstacle.x + obstacle.width < 0){
+        obstacle.x = canvas.width
+    }
+    obstacle.x -= gameSpeed
+
+    drawObstacle()
+    drawDino()    
     requestAnimationFrame(gameLoop)
 }
 
