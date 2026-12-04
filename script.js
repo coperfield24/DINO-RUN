@@ -6,6 +6,12 @@ const DINO_SCALE = 0.5
 const GROUND = canvas.height
 const GRAVITY = 1
 const JUMP_FORCE = 20
+const MINIMUM_FRAMES_BETWEEN_OBSTACLES = 90
+const MAXIMUM_FRAMES_BETWEEN_OBSTACLES = 180
+let gameSpeed = 3
+let timeToNextObstacle = 0
+
+let obstacles = []
 
 const dino = {
     image: new Image(),
@@ -23,6 +29,23 @@ dino.image.src = "assets/images/dino.png"
 dino.groundY = GROUND - dino.size
 dino.drawY = dino.groundY 
 
+const groundObstacle = {
+    x: canvas.width,
+    y: 0,
+    width: 30,
+    height: 50,
+    color: "red"
+}
+
+groundObstacle.y = GROUND - groundObstacle.height
+
+function drawObstacles(){
+    obstacles.forEach((obstacle) => {
+        context.fillStyle = obstacle.color
+        context.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height)
+    })
+}
+
 function drawDino(){
     const spriteX = dino.frameColumn * SPRITE_FRAME_SIZE
     const spriteY = dino.frameRow * SPRITE_FRAME_SIZE
@@ -30,16 +53,55 @@ function drawDino(){
     context.drawImage(dino.image, spriteX, spriteY, SPRITE_FRAME_SIZE, SPRITE_FRAME_SIZE, dino.drawX, dino.drawY, dino.size, dino.size)
 }
 
-function gameLoop(){
-    context.clearRect(0, 0, canvas.width, canvas.height)
+function addObstacle(){
+    obstacles.push({...groundObstacle})
+}
+
+function updateObstacles(){
+    obstacles.forEach((obstacle) => {
+        obstacle.x -= gameSpeed        
+    })
+
+    obstacles = obstacles.filter((obstacle) => {
+        return obstacle.x + obstacle.width > 0
+    })   
+}
+
+function updateDino(){
     dino.velocityY += GRAVITY
     dino.drawY += dino.velocityY
+    
     if(dino.drawY >= dino.groundY){
         dino.drawY = dino.groundY
         dino.velocityY = 0
         dino.isOnGround = true
     }
-    drawDino()
+}
+
+function getRandomNumber(minimum, maximum){
+    return Math.floor(Math.random() * (maximum - minimum + 1) + minimum)
+}
+
+function spawnObstacles(){
+    timeToNextObstacle--
+    if(timeToNextObstacle <= 0){
+        addObstacle()
+
+        timeToNextObstacle = getRandomNumber(MINIMUM_FRAMES_BETWEEN_OBSTACLES, MAXIMUM_FRAMES_BETWEEN_OBSTACLES)
+    }
+}
+
+function gameLoop(){
+    context.clearRect(0, 0, canvas.width, canvas.height)
+    
+    spawnObstacles()
+
+    updateDino()
+
+    updateObstacles()
+
+    drawObstacles()
+    drawDino()    
     requestAnimationFrame(gameLoop)
 }
 
