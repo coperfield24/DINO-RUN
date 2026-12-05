@@ -8,10 +8,14 @@ const GRAVITY = 1
 const JUMP_FORCE = 20
 const MINIMUM_FRAMES_BETWEEN_OBSTACLES = 90
 const MAXIMUM_FRAMES_BETWEEN_OBSTACLES = 180
+const GROUND_FLIGHT_HEIGHT = 0
+const LOW_FLIGHT_HEIGHT = 70
+const HIGH_FLIGHT_HEIGHT = 100
 let gameSpeed = 3
 let timeToNextObstacle = 0
 
 let obstacles = []
+const heightObstacles = [GROUND_FLIGHT_HEIGHT, LOW_FLIGHT_HEIGHT, HIGH_FLIGHT_HEIGHT]
 
 const dino = {
     image: new Image(),
@@ -37,7 +41,13 @@ const groundObstacle = {
     color: "red"
 }
 
-groundObstacle.y = GROUND - groundObstacle.height
+const airObstacle = {
+    x: canvas.width,
+    y: 0,
+    width: 30,
+    height: 20,
+    color: "blue"
+}
 
 function drawObstacles(){
     obstacles.forEach((obstacle) => {
@@ -54,7 +64,19 @@ function drawDino(){
 }
 
 function addObstacle(){
-    obstacles.push({...groundObstacle})
+    const index = getRandomNumber(0, heightObstacles.length - 1)
+    const flightHeight = heightObstacles[index]
+
+    if(flightHeight === GROUND_FLIGHT_HEIGHT){
+        groundObstacle.y = GROUND - groundObstacle.height
+        obstacles.push({...groundObstacle})
+    } else if( flightHeight === LOW_FLIGHT_HEIGHT){
+        airObstacle.y = GROUND - airObstacle.height - LOW_FLIGHT_HEIGHT
+        obstacles.push({...airObstacle})
+    } else{
+        airObstacle.y = GROUND - airObstacle.height - HIGH_FLIGHT_HEIGHT
+        obstacles.push({...airObstacle})
+    }    
 }
 
 function updateObstacles(){
