@@ -123,10 +123,13 @@ function spawnObstacles(){
 
 function checkCollisions(){
     const hitboxX = dino.drawX + dino.hitbox.offsetX
-    const hitboxY = dino.drawY + dino.hitbox.offsetY
+    const hitboxY = dino.drawY + dino.hitbox.offsetY    
 
     obstacles.forEach((obstacle) =>{
-        if(hitboxX < obstacle.x + obstacle.width && hitboxX + dino.hitbox.width > obstacle.x && hitboxY < obstacle.y + obstacle.height && hitboxY + dino.hitbox.height > obstacle.y){
+        const isOverlappingHorizontally = hitboxX < obstacle.x + obstacle.width && hitboxX + dino.hitbox.width > obstacle.x
+        const isOverlappingVertically = hitboxY < obstacle.y + obstacle.height && hitboxY + dino.hitbox.height > obstacle.y
+        
+        if(isOverlappingHorizontally && isOverlappingVertically){
         gameSpeed = 0           
         }
     })    
