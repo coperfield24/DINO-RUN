@@ -11,7 +11,7 @@ const MAXIMUM_FRAMES_BETWEEN_OBSTACLES = 180
 const GROUND_FLIGHT_HEIGHT = 0
 const LOW_FLIGHT_HEIGHT = 70
 const HIGH_FLIGHT_HEIGHT = 100
-let gameSpeed = 3
+let gameSpeed = 5
 let timeToNextObstacle = 0
 
 let obstacles = []
@@ -26,7 +26,13 @@ const dino = {
     velocityY: 0,
     isOnGround: true,
     frameColumn: 0,
-    frameRow: 0
+    frameRow: 0,
+    hitbox: {
+        offsetX: 35,
+        offsetY: 40,
+        width: 70,
+        height: 88
+    }
 }
 
 dino.image.src = "assets/images/dino.png"
@@ -61,6 +67,8 @@ function drawDino(){
     const spriteY = dino.frameRow * SPRITE_FRAME_SIZE
 
     context.drawImage(dino.image, spriteX, spriteY, SPRITE_FRAME_SIZE, SPRITE_FRAME_SIZE, dino.drawX, dino.drawY, dino.size, dino.size)
+    //Es la hitbox pintada para comprobar las colisiones. Se deja comentado para hacer lo mismo cuando el dinosaurio se agache.
+    //context.strokeRect(35, 312, 70, 88) 
 }
 
 function addObstacle(){
@@ -113,14 +121,28 @@ function spawnObstacles(){
     }
 }
 
+function checkCollisions(){
+    const hitboxX = dino.drawX + dino.hitbox.offsetX
+    const hitboxY = dino.drawY + dino.hitbox.offsetY    
+
+    obstacles.forEach((obstacle) =>{
+        const isOverlappingHorizontally = hitboxX < obstacle.x + obstacle.width && hitboxX + dino.hitbox.width > obstacle.x
+        const isOverlappingVertically = hitboxY < obstacle.y + obstacle.height && hitboxY + dino.hitbox.height > obstacle.y
+        
+        if(isOverlappingHorizontally && isOverlappingVertically){
+        gameSpeed = 0           
+        }
+    })    
+}
+
 function gameLoop(){
-    context.clearRect(0, 0, canvas.width, canvas.height)
+    context.clearRect(0, 0, canvas.width, canvas.height)    
     
     spawnObstacles()
-
     updateDino()
-
     updateObstacles()
+
+    checkCollisions()
 
     drawObstacles()
     drawDino()    
