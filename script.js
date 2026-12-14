@@ -1,3 +1,4 @@
+
 const canvas = document.getElementById("dino-game")
 const context = canvas.getContext("2d")
 
@@ -11,11 +12,17 @@ const MAXIMUM_FRAMES_BETWEEN_OBSTACLES = 180
 const GROUND_FLIGHT_HEIGHT = 0
 const LOW_FLIGHT_HEIGHT = 70
 const HIGH_FLIGHT_HEIGHT = 100
+
 let gameSpeed = 5
 let timeToNextObstacle = 0
+let score = 0
 
 let obstacles = []
-const heightObstacles = [GROUND_FLIGHT_HEIGHT, LOW_FLIGHT_HEIGHT, HIGH_FLIGHT_HEIGHT]
+const heightObstacles = [
+    GROUND_FLIGHT_HEIGHT,
+    LOW_FLIGHT_HEIGHT,
+    HIGH_FLIGHT_HEIGHT
+]
 
 const dino = {
     image: new Image(),
@@ -32,19 +39,27 @@ const dino = {
         offsetY: 40,
         width: 70,
         height: 88
+    },
+    isDucking: false,
+    hitboxDuck: {
+        offsetX: 18,
+        offsetY: 78,
+        width: 98,
+        height: 50
     }
 }
 
 dino.image.src = "assets/images/dino.png"
 dino.groundY = GROUND - dino.size
-dino.drawY = dino.groundY 
+dino.drawY = dino.groundY
 
 const groundObstacle = {
     x: canvas.width,
     y: 0,
     width: 30,
     height: 50,
-    color: "red"
+    color: "red",
+    passed: false
 }
 
 const airObstacle = {
@@ -52,13 +67,19 @@ const airObstacle = {
     y: 0,
     width: 30,
     height: 20,
-    color: "blue"
+    color: "blue",
+    passed: false
 }
 
 function drawObstacles(){
     obstacles.forEach((obstacle) => {
         context.fillStyle = obstacle.color
-        context.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height)
+        context.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height
+        )
     })
 }
 
@@ -66,9 +87,29 @@ function drawDino(){
     const spriteX = dino.frameColumn * SPRITE_FRAME_SIZE
     const spriteY = dino.frameRow * SPRITE_FRAME_SIZE
 
-    context.drawImage(dino.image, spriteX, spriteY, SPRITE_FRAME_SIZE, SPRITE_FRAME_SIZE, dino.drawX, dino.drawY, dino.size, dino.size)
-    //Es la hitbox pintada para comprobar las colisiones. Se deja comentado para hacer lo mismo cuando el dinosaurio se agache.
-    //context.strokeRect(35, 312, 70, 88) 
+    context.drawImage(
+        dino.image,
+        spriteX,
+        spriteY,
+        SPRITE_FRAME_SIZE,
+        SPRITE_FRAME_SIZE,
+        dino.drawX,
+        dino.drawY,
+        dino.size,
+        dino.size
+    )
+}
+
+function drawScore(){
+    context.font = "24px monospace"
+    context.fillStyle = "black"
+    context.textAlign = "right"
+
+    context.fillText(
+        `Puntuación: ${score}`,
+        canvas.width - 20,
+        30
+    )
 }
 
 function addObstacle(){
@@ -78,29 +119,31 @@ function addObstacle(){
     if(flightHeight === GROUND_FLIGHT_HEIGHT){
         groundObstacle.y = GROUND - groundObstacle.height
         obstacles.push({...groundObstacle})
-    } else if( flightHeight === LOW_FLIGHT_HEIGHT){
+
+    } else if(flightHeight === LOW_FLIGHT_HEIGHT){
         airObstacle.y = GROUND - airObstacle.height - LOW_FLIGHT_HEIGHT
         obstacles.push({...airObstacle})
+
     } else{
         airObstacle.y = GROUND - airObstacle.height - HIGH_FLIGHT_HEIGHT
         obstacles.push({...airObstacle})
-    }    
+    }
 }
 
 function updateObstacles(){
     obstacles.forEach((obstacle) => {
-        obstacle.x -= gameSpeed        
+        obstacle.x -= gameSpeed
     })
 
     obstacles = obstacles.filter((obstacle) => {
         return obstacle.x + obstacle.width > 0
-    })   
+    })
 }
 
 function updateDino(){
     dino.velocityY += GRAVITY
     dino.drawY += dino.velocityY
-    
+
     if(dino.drawY >= dino.groundY){
         dino.drawY = dino.groundY
         dino.velocityY = 0
@@ -114,38 +157,69 @@ function getRandomNumber(minimum, maximum){
 
 function spawnObstacles(){
     timeToNextObstacle--
+
     if(timeToNextObstacle <= 0){
         addObstacle()
 
-        timeToNextObstacle = getRandomNumber(MINIMUM_FRAMES_BETWEEN_OBSTACLES, MAXIMUM_FRAMES_BETWEEN_OBSTACLES)
+        timeToNextObstacle = getRandomNumber(
+            MINIMUM_FRAMES_BETWEEN_OBSTACLES,
+            MAXIMUM_FRAMES_BETWEEN_OBSTACLES
+        )
     }
 }
 
 function checkCollisions(){
-    const hitboxX = dino.drawX + dino.hitbox.offsetX
-    const hitboxY = dino.drawY + dino.hitbox.offsetY    
+    let hitboxX = 0
+    let hitboxY = 0
+
+    if(dino.isDucking){
+        hitboxX = dino.drawX + dino.hitboxDuck.offsetX
+        hitboxY = dino.drawY + dino.hitboxDuck.offsetY
+    } else{
+        hitboxX = dino.drawX + dino.hitbox.offsetX
+        hitboxY = dino.drawY + dino.hitbox.offsetY
+    }
 
     obstacles.forEach((obstacle) =>{
         const isOverlappingHorizontally = hitboxX < obstacle.x + obstacle.width && hitboxX + dino.hitbox.width > obstacle.x
         const isOverlappingVertically = hitboxY < obstacle.y + obstacle.height && hitboxY + dino.hitbox.height > obstacle.y
-        
+
         if(isOverlappingHorizontally && isOverlappingVertically){
-        gameSpeed = 0           
+            gameSpeed = 0           
         }
     })    
 }
+function updateScore(){
+    const hitboxX = dino.drawX + Math.min(
+        dino.hitbox.offsetX,
+        dino.hitboxDuck.offsetX
+    )
+
+    obstacles.forEach((obstacle) => {
+        if(!obstacle.passed && obstacle.x + obstacle.width <= hitboxX){
+            score++
+            obstacle.passed = true
+        }
+    })
+}
 
 function gameLoop(){
-    context.clearRect(0, 0, canvas.width, canvas.height)    
-    
+    context.clearRect(0, 0, canvas.width, canvas.height)
+
     spawnObstacles()
     updateDino()
     updateObstacles()
 
     checkCollisions()
 
+    if(gameSpeed > 0){
+        updateScore()
+    }
+
     drawObstacles()
-    drawDino()    
+    drawDino()
+    drawScore()
+
     requestAnimationFrame(gameLoop)
 }
 
@@ -160,6 +234,19 @@ document.addEventListener("keydown", (event) => {
     if(event.code === "Space" || event.code === "ArrowUp"){
         event.preventDefault()
         jump()
+    }
+})
+
+document.addEventListener("keydown", (event) => {
+    if(event.code === "ArrowDown"){
+        event.preventDefault()
+        dino.isDucking = true
+    }
+})
+
+document.addEventListener("keyup", (event) => {
+    if(event.code === "ArrowDown"){
+        dino.isDucking = false
     }
 })
 
