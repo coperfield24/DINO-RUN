@@ -227,7 +227,7 @@ function jump(){
     if(dino.isOnGround){
         dino.velocityY = -JUMP_FORCE
         dino.isOnGround = false
-    }
+    }    
 }
 
 document.addEventListener("keydown", (event) => {
