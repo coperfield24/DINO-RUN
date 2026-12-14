@@ -32,12 +32,19 @@ const dino = {
         offsetY: 40,
         width: 70,
         height: 88
+    },
+    isDucking: false,
+    hitboxDuck: {
+        offsetX: 18,
+        offsetY: 78,
+        width: 98,
+        height: 50
     }
 }
 
 dino.image.src = "assets/images/dino.png"
 dino.groundY = GROUND - dino.size
-dino.drawY = dino.groundY 
+dino.drawY = dino.groundY
 
 const groundObstacle = {
     x: canvas.width,
@@ -66,9 +73,7 @@ function drawDino(){
     const spriteX = dino.frameColumn * SPRITE_FRAME_SIZE
     const spriteY = dino.frameRow * SPRITE_FRAME_SIZE
 
-    context.drawImage(dino.image, spriteX, spriteY, SPRITE_FRAME_SIZE, SPRITE_FRAME_SIZE, dino.drawX, dino.drawY, dino.size, dino.size)
-    //Es la hitbox pintada para comprobar las colisiones. Se deja comentado para hacer lo mismo cuando el dinosaurio se agache.
-    //context.strokeRect(35, 312, 70, 88) 
+    context.drawImage(dino.image, spriteX, spriteY, SPRITE_FRAME_SIZE, SPRITE_FRAME_SIZE, dino.drawX, dino.drawY, dino.size, dino.size) 
 }
 
 function addObstacle(){
@@ -122,8 +127,16 @@ function spawnObstacles(){
 }
 
 function checkCollisions(){
-    const hitboxX = dino.drawX + dino.hitbox.offsetX
-    const hitboxY = dino.drawY + dino.hitbox.offsetY    
+    let hitboxX = 0
+    let hitboxY = 0
+
+    if(dino.isDucking){
+        hitboxX = dino.drawX + dino.hitboxDuck.offsetX
+        hitboxY = dino.drawY + dino.hitboxDuck.offsetY
+    } else{
+        hitboxX = dino.drawX + dino.hitbox.offsetX
+        hitboxY = dino.drawY + dino.hitbox.offsetY
+    }
 
     obstacles.forEach((obstacle) =>{
         const isOverlappingHorizontally = hitboxX < obstacle.x + obstacle.width && hitboxX + dino.hitbox.width > obstacle.x
@@ -153,13 +166,26 @@ function jump(){
     if(dino.isOnGround){
         dino.velocityY = -JUMP_FORCE
         dino.isOnGround = false
-    }
+    }    
 }
 
 document.addEventListener("keydown", (event) => {
     if(event.code === "Space" || event.code === "ArrowUp"){
         event.preventDefault()
         jump()
+    }    
+})
+
+document.addEventListener("keydown", (event) => {
+    if(event.code === "ArrowDown"){
+        event.preventDefault()
+        dino.isDucking = true
+    }
+})
+
+document.addEventListener("keyup", (event) => {
+    if(event.code === "ArrowDown"){
+        dino.isDucking = false
     }
 })
 
