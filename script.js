@@ -3,6 +3,7 @@ const canvas = document.getElementById("dino-game")
 const context = canvas.getContext("2d")
 
 const SPRITE_FRAME_SIZE = 256
+
 const DINO_SCALE = 0.5
 const GROUND = canvas.height
 const GRAVITY = 1
@@ -12,10 +13,14 @@ const MAXIMUM_FRAMES_BETWEEN_OBSTACLES = 180
 const GROUND_FLIGHT_HEIGHT = 0
 const LOW_FLIGHT_HEIGHT = 70
 const HIGH_FLIGHT_HEIGHT = 100
+const ANIMATION_SPEED = 8
+const DUCK_FRAME_COUNT = 4
+const RUN_FRAME_COUNT = 6
 
 let gameSpeed = 5
 let timeToNextObstacle = 0
 let score = 0
+let animationCounter = 0
 
 let obstacles = []
 const heightObstacles = [
@@ -150,6 +155,29 @@ function updateDino(){
         dino.isOnGround = true
     }
 }
+function updateAnimation(){
+    animationCounter++
+
+    if(animationCounter >= ANIMATION_SPEED){
+
+        if(dino.isDucking){
+            dino.frameRow = 2
+            dino.frameColumn =
+                (dino.frameColumn + 1) % DUCK_FRAME_COUNT
+
+        } else if(dino.isOnGround){
+            dino.frameRow = 0
+            dino.frameColumn =
+                (dino.frameColumn + 1) % RUN_FRAME_COUNT
+
+        } else{
+            dino.frameRow = 0
+            dino.frameColumn = 0
+        }
+
+        animationCounter = 0
+    }
+}
 
 function getRandomNumber(minimum, maximum){
     return Math.floor(Math.random() * (maximum - minimum + 1) + minimum)
@@ -214,6 +242,7 @@ function gameLoop(){
 
     if(gameSpeed > 0){
         updateScore()
+        updateAnimation()
     }
 
     drawObstacles()
@@ -224,7 +253,7 @@ function gameLoop(){
 }
 
 function jump(){
-    if(dino.isOnGround){
+    if(dino.isOnGround && gameSpeed > 0){
         dino.velocityY = -JUMP_FORCE
         dino.isOnGround = false
     }    
@@ -240,13 +269,22 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("keydown", (event) => {
     if(event.code === "ArrowDown"){
         event.preventDefault()
-        dino.isDucking = true
+
+        if(gameSpeed > 0 && !dino.isDucking){
+            dino.isDucking = true
+            dino.frameRow = 2
+            dino.frameColumn = 0
+            animationCounter = 0
     }
+}
 })
 
 document.addEventListener("keyup", (event) => {
-    if(event.code === "ArrowDown"){
-        dino.isDucking = false
+         if(event.code === "ArrowDown" && gameSpeed >0){
+              dino.isDucking = false
+              dino.frameRow = 0
+              dino.frameColumn = 0
+              animationCounter = 0
     }
 })
 
