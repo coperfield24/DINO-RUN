@@ -16,6 +16,8 @@ const HIGH_FLIGHT_HEIGHT = 100
 const ANIMATION_SPEED = 8
 const DUCK_FRAME_COUNT = 4
 const RUN_FRAME_COUNT = 6
+const DEATH_FRAME_COUNT = 3
+const DEATH_FRAME_ROW = 3
 
 let gameSpeed = 5
 let timeToNextObstacle = 0
@@ -39,6 +41,7 @@ const dino = {
     isOnGround: true,
     frameColumn: 0,
     frameRow: 0,
+    isDead: false,
     hitbox: {
         offsetX: 35,
         offsetY: 40,
@@ -160,7 +163,14 @@ function updateAnimation(){
 
     if(animationCounter >= ANIMATION_SPEED){
 
-        if(dino.isDucking){
+        if(dino.isDead){
+            dino.frameRow = DEATH_FRAME_ROW
+
+            if(dino.frameColumn < DEATH_FRAME_COUNT - 1){
+                dino.frameColumn++
+            }
+
+        } else if(dino.isDucking){
             dino.frameRow = 2
             dino.frameColumn =
                 (dino.frameColumn + 1) % DUCK_FRAME_COUNT
@@ -178,7 +188,6 @@ function updateAnimation(){
         animationCounter = 0
     }
 }
-
 function getRandomNumber(minimum, maximum){
     return Math.floor(Math.random() * (maximum - minimum + 1) + minimum)
 }
@@ -212,10 +221,14 @@ function checkCollisions(){
         const isOverlappingHorizontally = hitboxX < obstacle.x + obstacle.width && hitboxX + dino.hitbox.width > obstacle.x
         const isOverlappingVertically = hitboxY < obstacle.y + obstacle.height && hitboxY + dino.hitbox.height > obstacle.y
 
-        if(isOverlappingHorizontally && isOverlappingVertically){
-            gameSpeed = 0           
-        }
-    })    
+      if(isOverlappingHorizontally && isOverlappingVertically && !dino.isDead){
+        gameSpeed = 0
+        dino.isDead = true
+        dino.frameRow = DEATH_FRAME_ROW
+        dino.frameColumn = 0
+        animationCounter = 0
+    }
+        })    
 }
 function updateScore(){
     const hitboxX = dino.drawX + Math.min(
@@ -234,16 +247,18 @@ function updateScore(){
 function gameLoop(){
     context.clearRect(0, 0, canvas.width, canvas.height)
 
-    spawnObstacles()
-    updateDino()
-    updateObstacles()
-
-    checkCollisions()
-
     if(gameSpeed > 0){
-        updateScore()
-        updateAnimation()
+        spawnObstacles()
+        updateDino()
+        updateObstacles()
+        checkCollisions()
+
+        if(gameSpeed > 0){
+            updateScore()
+        }
     }
+
+    updateAnimation()
 
     drawObstacles()
     drawDino()
