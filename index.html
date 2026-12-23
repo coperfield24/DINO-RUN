@@ -7,7 +7,46 @@
         <link rel="stylesheet" href="styles.css">
         <script src="script.js" defer></script>
     </head>
-    <body>
-        <canvas id="dino-game" width="1000" height="400"></canvas>
-    </body>
+<body>
+    <main id="game-container">
+
+        <section id="main-menu">
+            <h1>Dino Run</h1>
+
+            <button id="play-button">Jugar</button>
+            <button id="ranking-button">Clasificación</button>
+        </section>
+
+        <section id="game-screen" hidden>
+            <button id="pause-button">Pausa</button>
+
+            <canvas id="dino-game" width="1000" height="400"></canvas>
+        </section>
+
+        <section id="pause-menu" hidden>
+            <h2>Partida pausada</h2>
+
+            <button id="resume-button">Continuar</button>
+            <button id="pause-exit-button">Volver al menú</button>
+        </section>
+
+        <section id="game-over-menu" hidden>
+            <h2>Game Over</h2>
+
+            <p id="final-score"></p>
+
+            <button id="retry-button">Reintentar</button>
+            <button id="game-over-exit-button">Volver al menú</button>
+        </section>
+
+        <section id="ranking-menu" hidden>
+            <h2>Clasificación</h2>
+
+            <ol id="ranking-list"></ol>
+
+            <button id="ranking-exit-button">Volver al menú</button>
+        </section>
+
+    </main>
+</body>
 </html>
