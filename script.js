@@ -1,6 +1,21 @@
-
 const canvas = document.getElementById("dino-game")
 const context = canvas.getContext("2d")
+
+// Menú principal
+const mainMenu = document.getElementById("main-menu")
+const gameScreen = document.getElementById("game-screen")
+const playButton = document.getElementById("play-button")
+
+// Menú de pausa
+const pauseButton = document.getElementById("pause-button")
+const pauseMenu = document.getElementById("pause-menu")
+const resumeButton = document.getElementById("resume-button")
+
+// Menú de Game Over
+const gameOverMenu = document.getElementById("game-over-menu")
+const finalScore = document.getElementById("final-score")
+const retryButton = document.getElementById("retry-button")
+const gameOverExitButton = document.getElementById("game-over-exit-button")
 
 const SPRITE_FRAME_SIZE = 256
 
@@ -77,6 +92,23 @@ const airObstacle = {
     height: 20,
     color: "blue",
     passed: false
+}
+
+const GAME_STATES = {
+    MENU: "menu",
+    PLAYING: "playing",
+    PAUSED: "paused",
+    GAME_OVER: "gameOver",
+    RANKING: "ranking"
+}
+
+let gameState = GAME_STATES.MENU
+
+function startGame(){
+    mainMenu.hidden = true
+    gameScreen.hidden = false
+
+    gameState = GAME_STATES.PLAYING
 }
 
 function drawObstacles(){
@@ -168,6 +200,8 @@ function updateAnimation(){
 
             if(dino.frameColumn < DEATH_FRAME_COUNT - 1){
                 dino.frameColumn++
+            } else{
+                gameOver()
             }
 
         } else if(dino.isDucking){
@@ -245,35 +279,69 @@ function updateScore(){
 }
 
 function gameLoop(){
-    context.clearRect(0, 0, canvas.width, canvas.height)
+    if(gameState === GAME_STATES.PLAYING){
 
-    if(gameSpeed > 0){
-        spawnObstacles()
-        updateDino()
-        updateObstacles()
-        checkCollisions()
+        context.clearRect(0, 0, canvas.width, canvas.height)
 
         if(gameSpeed > 0){
-            updateScore()
+            spawnObstacles()
+            updateDino()
+            updateObstacles()
+            checkCollisions()
+
+            if(gameSpeed > 0){
+                updateScore()
+            }
         }
+
+        updateAnimation()
+
+        drawObstacles()
+        drawDino()
+        drawScore()
     }
-
-    updateAnimation()
-
-    drawObstacles()
-    drawDino()
-    drawScore()
 
     requestAnimationFrame(gameLoop)
 }
 
-function jump(){
-    if(dino.isOnGround && gameSpeed > 0){
-        dino.velocityY = -JUMP_FORCE
-        dino.isOnGround = false
-    }    
+function pauseGame(){
+    if(gameState === GAME_STATES.PLAYING && !dino.isDead){
+
+        gameState = GAME_STATES.PAUSED
+
+        pauseMenu.hidden = false
+        pauseButton.hidden = true
+    }
 }
 
+function resumeGame(){
+    if(gameState === GAME_STATES.PAUSED){
+
+        gameState = GAME_STATES.PLAYING
+
+        pauseMenu.hidden = true
+        pauseButton.hidden = false
+    }
+}
+
+function gameOver(){
+
+    console.log("Game Over ejecutado", score)
+
+    gameState = GAME_STATES.GAME_OVER
+
+    finalScore.textContent = `Puntuación final: ${score}`
+
+    gameOverMenu.hidden = false
+    pauseButton.hidden = true
+}
+
+function jump(){
+    if(dino.isOnGround && gameSpeed > 0 && gameState === GAME_STATES.PLAYING){
+        dino.velocityY = -JUMP_FORCE
+        dino.isOnGround = false
+    }
+}
 document.addEventListener("keydown", (event) => {
     if(event.code === "Space" || event.code === "ArrowUp"){
         event.preventDefault()
@@ -290,17 +358,33 @@ document.addEventListener("keydown", (event) => {
             dino.frameRow = 2
             dino.frameColumn = 0
             animationCounter = 0
+            gameState === GAME_STATES.PLAYING
     }
 }
 })
 
-document.addEventListener("keyup", (event) => {
-         if(event.code === "ArrowDown" && gameSpeed >0){
-              dino.isDucking = false
-              dino.frameRow = 0
-              dino.frameColumn = 0
-              animationCounter = 0
+document.addEventListener("keydown", (event) => {
+    if(event.code === "ArrowDown"){
+        event.preventDefault()
+
+        if(gameSpeed > 0 && !dino.isDucking && gameState === GAME_STATES.PLAYING){
+            dino.isDucking = true
+            dino.frameRow = 2
+            dino.frameColumn = 0
+            animationCounter = 0
+        }
     }
 })
 
+document.addEventListener("keyup", (event) => {
+    if(event.code === "ArrowDown" && gameSpeed > 0 && gameState === GAME_STATES.PLAYING){
+        dino.isDucking = false
+        dino.frameRow = 0
+        dino.frameColumn = 0
+        animationCounter = 0
+    }
+})
 dino.image.addEventListener("load", gameLoop)
+playButton.addEventListener("click", startGame)
+pauseButton.addEventListener("click", pauseGame)
+resumeButton.addEventListener("click", resumeGame)
